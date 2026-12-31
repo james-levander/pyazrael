@@ -111,10 +111,8 @@ Or run the full cycle in one pass:
 
 ```bash
 azrael run --config-dir config --approved-csv output/for_custodian_review.csv --approve-all
+# duckdb: azrael run --storage duckdb --db-path output/azrael-duckdb --config-dir config --approved-csv output/for_custodian_review.csv --approve-all
 ```
-
-Use `--storage duckdb --db-path output/azrael-duckdb` to store data as Parquet
-files instead of a SQLite database.
 
 ### Starting from blank config CSVs
 

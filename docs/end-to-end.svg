@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="780" viewBox="0 0 1920 780" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2c3e50"/>
+    </marker>
+  </defs>
+
+  <rect width="1920" height="780" fill="#ffffff"/>
+
+  <text x="960" y="30" text-anchor="middle" font-size="20" font-weight="bold" fill="#2c3e50">Azrael end-to-end process (BR-01 … BR-18)</text>
+
+  <!-- Lane backgrounds -->
+  <rect x="50" y="45" width="1850" height="165" fill="#f8f9fa" stroke="#2c3e50" stroke-width="1.5"/>
+  <rect x="50" y="210" width="1850" height="180" fill="#ffffff" stroke="#2c3e50" stroke-width="1.5"/>
+  <rect x="50" y="390" width="1850" height="160" fill="#f8f9fa" stroke="#2c3e50" stroke-width="1.5"/>
+  <rect x="50" y="550" width="1850" height="180" fill="#ffffff" stroke="#2c3e50" stroke-width="1.5"/>
+
+  <!-- Lane labels -->
+  <text x="30" y="127" transform="rotate(-90 30 127)" text-anchor="middle" font-size="13" font-weight="bold" fill="#2c3e50">Data Owner</text>
+  <text x="30" y="300" transform="rotate(-90 30 300)" text-anchor="middle" font-size="13" font-weight="bold" fill="#2c3e50">Data Custodian</text>
+  <text x="30" y="470" transform="rotate(-90 30 470)" text-anchor="middle" font-size="13" font-weight="bold" fill="#2c3e50">Other Participant</text>
+  <text x="30" y="640" transform="rotate(-90 30 640)" text-anchor="middle" font-size="13" font-weight="bold" fill="#2c3e50">System (Azrael I/O)</text>
+
+  <!-- System connection lines (drawn first; routed through gaps so they never cross a box) -->
+  <!-- Config CSVs -> Load Config / Refresh Custodians (input) -->
+  <line x1="210" y1="600" x2="210" y2="334" stroke="#2c3e50" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <!-- Event Sources -> Sync Events / Evaluate Eligibility (input) -->
+  <line x1="400" y1="600" x2="400" y2="334" stroke="#2c3e50" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <!-- Stage Candidates / Export Review Report -> for_custodian_review.csv (output) -->
+  <line x1="610" y1="332" x2="610" y2="598" stroke="#2c3e50" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <!-- Approved CSV -> Record Header UDFs / Execute Approved Treatments (input) -->
+  <line x1="950" y1="600" x2="950" y2="334" stroke="#2c3e50" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <!-- Export Treatment Reports -> treatment_header.csv (output) -->
+  <line x1="1510" y1="332" x2="1510" y2="598" stroke="#2c3e50" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <!-- Export Treatment Reports -> treatment_summary.csv (output) -->
+  <line x1="1650" y1="332" x2="1650" y2="598" stroke="#2c3e50" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <!-- ===== LANE 2: Data Custodian main flow ===== -->
+  <circle cx="85" cy="300" r="22" fill="#eafaf1" stroke="#27ae60" stroke-width="2"/>
+  <text x="85" y="304" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e8449">START</text>
+
+  <rect x="150" y="268" width="120" height="64" rx="6" fill="#ffffff" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="210" y="288" text-anchor="middle" font-size="10" fill="#2c3e50">Load Config /</text>
+  <text x="210" y="302" text-anchor="middle" font-size="10" fill="#2c3e50">Refresh Custodians</text>
+  <text x="210" y="316" text-anchor="middle" font-size="9" font-style="italic" fill="#7f8c8d">(Prepare)</text>
+
+  <rect x="330" y="268" width="140" height="64" rx="6" fill="#ffffff" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="400" y="288" text-anchor="middle" font-size="10" fill="#2c3e50">Sync Events &amp;</text>
+  <text x="400" y="302" text-anchor="middle" font-size="10" fill="#2c3e50">Evaluate Eligibility</text>
+  <text x="400" y="316" text-anchor="middle" font-size="9" font-style="italic" fill="#7f8c8d">(Stage)</text>
+
+  <rect x="530" y="268" width="160" height="64" rx="6" fill="#ffffff" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="610" y="288" text-anchor="middle" font-size="10" fill="#2c3e50">Stage Candidates /</text>
+  <text x="610" y="302" text-anchor="middle" font-size="10" fill="#2c3e50">Export Review Report</text>
+  <text x="610" y="316" text-anchor="middle" font-size="9" font-style="italic" fill="#7f8c8d">(for_custodian_review.csv)</text>
+
+  <rect x="930" y="268" width="140" height="64" rx="6" fill="#ffffff" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="1000" y="288" text-anchor="middle" font-size="10" fill="#2c3e50">Record Header UDFs /</text>
+  <text x="1000" y="302" text-anchor="middle" font-size="10" fill="#2c3e50">Execute Approved</text>
+  <text x="1000" y="316" text-anchor="middle" font-size="9" font-style="italic" fill="#7f8c8d">Treatments (Treat)</text>
+
+  <rect x="1230" y="268" width="140" height="64" rx="6" fill="#ffffff" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="1300" y="288" text-anchor="middle" font-size="10" fill="#2c3e50">Record Evidence:</text>
+  <text x="1300" y="302" text-anchor="middle" font-size="10" fill="#2c3e50">TreatedTarget /</text>
+  <text x="1300" y="316" text-anchor="middle" font-size="10" fill="#2c3e50">TreatmentSummary</text>
+
+  <rect x="1490" y="268" width="180" height="64" rx="6" fill="#ffffff" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="1580" y="288" text-anchor="middle" font-size="10" fill="#2c3e50">Export Treatment Reports</text>
+  <text x="1580" y="302" text-anchor="middle" font-size="10" fill="#2c3e50">to Data Owner</text>
+  <text x="1580" y="316" text-anchor="middle" font-size="9" font-style="italic" fill="#7f8c8d">(BR-14)</text>
+
+  <circle cx="1845" cy="300" r="22" fill="#fdedec" stroke="#c0392b" stroke-width="2"/>
+  <text x="1845" y="304" text-anchor="middle" font-size="10" font-weight="bold" fill="#c0392b">END</text>
+  <!-- Main flow arrows -->
+  <line x1="107" y1="300" x2="148" y2="300" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="270" y1="300" x2="328" y2="300" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="470" y1="300" x2="528" y2="300" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="690" y1="300" x2="928" y2="300" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="1070" y1="300" x2="1228" y2="300" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="1370" y1="300" x2="1488" y2="300" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="1670" y1="300" x2="1821" y2="300" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <!-- ===== LANE 1: Data Owner ===== -->
+  <rect x="540" y="95" width="140" height="60" rx="6" fill="#ffffff" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="610" y="119" text-anchor="middle" font-size="10" fill="#2c3e50">Review Candidate Report</text>
+  <text x="610" y="133" text-anchor="middle" font-size="10" fill="#2c3e50">&amp; Sign-off (BR-09)</text>
+
+  <rect x="330" y="95" width="140" height="60" rx="6" fill="#ffffff" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="400" y="119" text-anchor="middle" font-size="10" fill="#2c3e50">Update Exclusions /</text>
+  <text x="400" y="133" text-anchor="middle" font-size="10" fill="#2c3e50">AKA (BR-06)</text>
+
+  <rect x="1510" y="95" width="140" height="60" rx="6" fill="#ffffff" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="1580" y="119" text-anchor="middle" font-size="10" fill="#2c3e50">Receive Outcome</text>
+  <text x="1580" y="133" text-anchor="middle" font-size="10" fill="#2c3e50">Report (BR-14)</text>
+
+  <!-- Stage/Export Review Report -> Review Candidate Report -->
+  <line x1="610" y1="268" x2="610" y2="157" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- NOT CORRECT -> Update Exclusions / AKA -->
+  <line x1="540" y1="125" x2="472" y2="125" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="506" y="117" text-anchor="middle" font-size="10" font-weight="bold" fill="#c0392b">NOT CORRECT</text>
+
+  <!-- Update Exclusions / AKA -> re-stage loop -->
+  <line x1="400" y1="155" x2="400" y2="266" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- APPROVED -> Treat -->
+  <path d="M 680 125 H 1000 V 266" fill="none" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="840" y="117" text-anchor="middle" font-size="10" font-weight="bold" fill="#27ae60">APPROVED</text>
+
+  <!-- Export Treatment Reports -> Receive Outcome Report -->
+  <line x1="1580" y1="268" x2="1580" y2="157" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <!-- ===== LANE 3: Other Participant (external treatment vendor) ===== -->
+  <rect x="680" y="430" width="160" height="60" rx="6" fill="#ffffff" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="760" y="454" text-anchor="middle" font-size="10" fill="#2c3e50">Receive Approved</text>
+  <text x="760" y="468" text-anchor="middle" font-size="10" fill="#2c3e50">Target List (BR-11)</text>
+
+  <rect x="980" y="430" width="160" height="60" rx="6" fill="#ffffff" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="1060" y="454" text-anchor="middle" font-size="10" fill="#2c3e50">Identify &amp; Treat</text>
+  <text x="1060" y="468" text-anchor="middle" font-size="10" fill="#2c3e50">Managed Records</text>
+
+  <rect x="1240" y="430" width="160" height="60" rx="6" fill="#ffffff" stroke="#2c3e50" stroke-width="1.5"/>
+  <text x="1320" y="454" text-anchor="middle" font-size="10" fill="#2c3e50">Provide Treatment</text>
+  <text x="1320" y="468" text-anchor="middle" font-size="10" fill="#2c3e50">Evidence (BR-13)</text>
+
+  <!-- Stage/Export -> outbound handoff elbow (routed under Data Custodian lane) -->
+  <path d="M 660 332 V 385 H 760 V 428" fill="none" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="708" y="414" text-anchor="middle" font-size="9" font-style="italic" fill="#7f8c8d">approved list</text>
+
+  <!-- Other Participant flow -->
+  <line x1="840" y1="460" x2="978" y2="460" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="1140" y1="460" x2="1238" y2="460" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Provide Treatment Evidence -> Record Evidence -->
+  <line x1="1320" y1="430" x2="1320" y2="334" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <!-- ===== LANE 4: System (Azrael inputs & outputs) ===== -->
+  <!-- Inputs (blue) -->
+  <rect x="150" y="600" width="120" height="56" rx="6" fill="#eaf2fb" stroke="#2980b9" stroke-width="1.5"/>
+  <text x="210" y="624" text-anchor="middle" font-size="10" fill="#2c3e50">Config CSVs</text>
+  <text x="210" y="640" text-anchor="middle" font-size="9" fill="#2980b9">(BR-15)</text>
+
+  <rect x="330" y="600" width="140" height="56" rx="6" fill="#eaf2fb" stroke="#2980b9" stroke-width="1.5"/>
+  <text x="400" y="624" text-anchor="middle" font-size="10" fill="#2c3e50">Event Sources /</text>
+  <text x="400" y="640" text-anchor="middle" font-size="9" fill="#2980b9">Event Scripts (BR-03)</text>
+
+  <rect x="880" y="600" width="140" height="56" rx="6" fill="#eaf2fb" stroke="#2980b9" stroke-width="1.5"/>
+  <text x="950" y="624" text-anchor="middle" font-size="10" fill="#2c3e50">Approved CSV</text>
+  <text x="950" y="640" text-anchor="middle" font-size="9" fill="#2980b9">(--approved-csv, BR-09)</text>
+
+  <!-- Outputs (green) -->
+  <rect x="530" y="600" width="160" height="56" rx="6" fill="#eafaf1" stroke="#27ae60" stroke-width="1.5"/>
+  <text x="610" y="624" text-anchor="middle" font-size="10" fill="#2c3e50">for_custodian_</text>
+  <text x="610" y="640" text-anchor="middle" font-size="9" fill="#27ae60">review.csv (BR-08)</text>
+
+  <rect x="1450" y="600" width="120" height="56" rx="6" fill="#eafaf1" stroke="#27ae60" stroke-width="1.5"/>
+  <text x="1510" y="624" text-anchor="middle" font-size="9" fill="#2c3e50">treatment_header.csv</text>
+  <text x="1510" y="640" text-anchor="middle" font-size="9" fill="#27ae60">(BR-12)</text>
+
+  <rect x="1590" y="600" width="120" height="56" rx="6" fill="#eafaf1" stroke="#27ae60" stroke-width="1.5"/>
+  <text x="1650" y="624" text-anchor="middle" font-size="9" fill="#2c3e50">treatment_summary.csv</text>
+  <text x="1650" y="640" text-anchor="middle" font-size="9" fill="#27ae60">(BR-14)</text>
+  <!-- Legend -->
+  <rect x="70" y="685" width="24" height="16" rx="3" fill="#eaf2fb" stroke="#2980b9" stroke-width="1.5"/>
+  <text x="100" y="697" font-size="10" fill="#2c3e50">Input to Azrael tool</text>
+  <rect x="240" y="685" width="24" height="16" rx="3" fill="#eafaf1" stroke="#27ae60" stroke-width="1.5"/>
+  <text x="270" y="697" font-size="10" fill="#2c3e50">Output from Azrael tool</text>
+  <text x="70" y="720" font-size="9" font-style="italic" fill="#7f8c8d">Roles, phases and artifacts per docs/business-requirements.md (BR-01 … BR-18)</text>
+</svg>

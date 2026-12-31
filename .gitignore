@@ -1,0 +1,47 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Testing & linters
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Packaging artifacts
+dist/
+build/
+*.egg-info/
+
+# Local tooling & review artifacts
+.kilo/
+review_pack/
+full_src.md
+full_tests.md
+
+# Local SQLite databases & environment secrets
+*.db
+*.sqlite
+*.sqlite3
+.env
+
+# VS Code & IDE settings
+.vscode/
+.idea/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Other
+input/
+output/
+temp/
+

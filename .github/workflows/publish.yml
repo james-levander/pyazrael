@@ -1,0 +1,152 @@
+name: Publish to PyPI
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Verify & build distributions
+    runs-on: ubuntu-latest
+    outputs:
+      is-final: ${{ steps.release.outputs.is-final }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Sync dependencies
+        run: uv sync --frozen
+
+      - name: Lint (ruff)
+        run: uv run ruff check .
+
+      - name: Test (pytest)
+        run: uv run pytest
+
+      - name: Build packages
+        run: |
+          for pkg in pyazrael-core pyazrael-sqlite pyazrael-duckdb pyazrael-cli; do
+            uv build --package "$pkg" --out-dir dist
+          done
+          ls -la dist/
+
+      - name: Check whether this is a final release
+        id: release
+        run: |
+          uv run --with packaging python - <<'EOF' >> "$GITHUB_OUTPUT"
+          import glob, os
+          from packaging.version import Version
+
+          wheels = glob.glob("dist/pyazrael_core-*.whl")
+          if not wheels:
+              raise SystemExit("No pyazrael_core wheel found in dist/")
+          version = os.path.basename(wheels[0]).split("-")[1]
+          v = Version(version)
+          is_final = "true" if not (v.is_prerelease or v.local) else "false"
+          print(f"version={version}")
+          print(f"is-final={is_final}")
+          EOF
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish-testpypi:
+    name: Publish ${{ matrix.pkg }} to Test PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pkg: pyazrael-core
+            prefix: pyazrael_core
+            env: testpypi-core
+          - pkg: pyazrael-sqlite
+            prefix: pyazrael_sqlite
+            env: testpypi-sqlite
+          - pkg: pyazrael-duckdb
+            prefix: pyazrael_duckdb
+            env: testpypi-duckdb
+          - pkg: pyazrael-cli
+            prefix: pyazrael_cli
+            env: testpypi-cli
+    environment: ${{ matrix.env }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Keep only ${{ matrix.pkg }} files
+        run: find dist/ -type f ! -name "${{ matrix.prefix }}-*" -delete
+
+      - name: Publish ${{ matrix.pkg }} to Test PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
+          repository-url: https://test.pypi.org/legacy/
+          skip-existing: true
+
+  publish:
+    name: Publish ${{ matrix.pkg }} to PyPI
+    needs: [build, publish-testpypi]
+    if: >-
+      needs.build.result == 'success' &&
+      needs.publish-testpypi.result == 'success' &&
+      github.event_name == 'push' &&
+      startsWith(github.ref, 'refs/tags/v') &&
+      needs.build.outputs.is-final == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pkg: pyazrael-core
+            prefix: pyazrael_core
+            env: pypi-core
+          - pkg: pyazrael-sqlite
+            prefix: pyazrael_sqlite
+            env: pypi-sqlite
+          - pkg: pyazrael-duckdb
+            prefix: pyazrael_duckdb
+            env: pypi-duckdb
+          - pkg: pyazrael-cli
+            prefix: pyazrael_cli
+            env: pypi-cli
+    environment: ${{ matrix.env }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Keep only ${{ matrix.pkg }} files
+        run: find dist/ -type f ! -name "${{ matrix.prefix }}-*" -delete
+
+      - name: Publish ${{ matrix.pkg }} to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/

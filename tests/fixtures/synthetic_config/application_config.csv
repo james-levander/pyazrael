@@ -1,0 +1,3 @@
+RealmName,RealmHeaderScript,RepositoryTypeName,RepositoryName,RepositoryDescription,CIID,DataCustodianID,DataCustodianName,CollectionName,CollectionTypeName,TreatmentTypeName,JurisdictionName,TreatmentCandidateScript,TreatmentScript,EventTypeName,EventTypeDescription,TargetEventScript
+SYNTH,find_synth_header,SOR,SYNTHREPO,Synthetic Test Repository,900,CUST-901,Sam Custodian,activity_records,Transaction Data,Purge,AU,find_candidate_synth_activity,purge_synth_activity,sample_activity,Synthetic sample activity event,find_last_event_synth
+SYNTH,find_synth_header,SOR,SYNTHREPO,Synthetic Test Repository,900,CUST-901,Sam Custodian,reference_records,Master Data,Delete at archive decommission,AU,find_candidate_synth_reference,,,

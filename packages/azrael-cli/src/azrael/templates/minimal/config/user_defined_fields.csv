@@ -1,0 +1,7 @@
+RealmName,UDFID,UDFName
+BILLING,UDF_01,CustomerName
+BILLING,UDF_02,FirstInvoiceDate
+BILLING,UDF_03,LastInvoiceDate
+SALES,UDF_01,CustomerName
+SALES,UDF_02,AccountOpenDate
+SALES,UDF_03,AccountCloseDate

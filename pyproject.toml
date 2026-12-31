@@ -1,0 +1,29 @@
+[tool.uv.workspace]
+# examples/ is documentation only; the minimal demo plugin template is
+# bundled inside pyazrael-cli and scaffolded via `azrael init`.
+members = ["packages/*"]
+
+[tool.uv.sources]
+pyazrael-core = { workspace = true }
+pyazrael-sqlite = { workspace = true }
+pyazrael-duckdb = { workspace = true }
+pyazrael-cli = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [
+    "packages/azrael-core/src",
+    "packages/azrael-sqlite/src",
+    "packages/azrael-duckdb/src",
+    "packages/azrael-cli/src",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

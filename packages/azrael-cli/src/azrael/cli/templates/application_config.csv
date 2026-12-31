@@ -1,0 +1,2 @@
+RealmName,RealmHeaderScript,RepositoryTypeName,RepositoryName,RepositoryDescription,CIID,DataCustodianID,DataCustodianName,CollectionName,CollectionTypeName,TreatmentTypeName,JurisdictionName,TreatmentCandidateScript,TreatmentScript,EventTypeName,EventTypeDescription,TargetEventScript
+EXAMPLE,find_example_header,SOR,EXAMPLE_SYSTEM,Example System,9001,STAFF-000001,Example Custodian,example_collection,Transaction Data,Purge,AU,find_example_candidates,purge_example_collection,last_activity_date,Date of the customer's last activity,find_last_activity_date

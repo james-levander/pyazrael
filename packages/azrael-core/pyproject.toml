@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pyazrael-core"
+dynamic = ["version"]
+description = "Core data retention and treatment rule engine"
+requires-python = ">=3.12"
+authors = [
+    { name = "james-levander", email = "4141871+james-levander@users.noreply.github.com" },
+]
+license = "Apache-2.0"
+readme = "README.md"
+keywords = ["data-retention", "compliance", "rules-engine"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = [
+    "pytest>=8.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/james-levander/pyazrael"
+Repository = "https://github.com/james-levander/pyazrael"
+Issues = "https://github.com/james-levander/pyazrael/issues"
+
+[tool.hatch.version]
+source = "vcs"
+fallback-version = "0.1.0"
+tag-pattern = "^v?(?P<version>.+)$"
+
+[tool.hatch.version.raw-options]
+local_scheme = "no-local-version"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/azrael"]

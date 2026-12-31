@@ -1,0 +1,54 @@
+name: Bug Report
+description: Report a reproducible bug in pyazrael
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Note that I only have limited time so reports without a minimal reproduction example will be closed.
+
+  - type: dropdown
+    id: package
+    attributes:
+      label: Affected Package
+      options:
+        - pyazrael-core
+        - pyazrael-sqlite
+        - pyazrael-duckdb
+        - pyazrael-cli
+    validations:
+      required: true
+
+  - type: input
+    id: versions
+    attributes:
+      label: Python & Package Version
+      placeholder: "e.g., Python 3.12.4, pyazrael-core 0.1.0, duckdb 2.0.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal Reproduction
+      description: Paste the smallest possible config/CSV/Python snippet that triggers the bug. Wrap code in triple backticks for formatting.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual_vs_expected
+    attributes:
+      label: Expected vs. Actual Behavior
+      description: What happened, and what did you expect instead? Include any traceback.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pre-submission Check
+      options:
+        - label: I have verified this is a bug in pyazrael and not an issue with my own SQL/CSV configuration.
+          required: true
+

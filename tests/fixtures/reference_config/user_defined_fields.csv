@@ -1,0 +1,11 @@
+RealmName,UDFID,UDFName
+BILLING,UDF_01,AccountTier
+BILLING,UDF_02,TaxJurisdiction
+BILLING,UDF_03,AccountOpenDate
+BILLING,UDF_04,AccountCloseDate
+BILLING,UDF_05,ClosureReason
+SALES,UDF_01,CustomerSegment
+SALES,UDF_02,BillingRegion
+SALES,UDF_03,FirstOrderDate
+SALES,UDF_04,LastOrderDate
+SALES,UDF_05,AccountStatus

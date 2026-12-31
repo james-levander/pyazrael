@@ -20,23 +20,28 @@ AWS Glue, and Amazon Athena).
 ## Quickstart
 
 ```bash
-# Scaffold the bundled minimal demo template and register its entry points
+# 1. Create a project directory and activate a virtual environment
 mkdir demo-project
 cd demo-project
 python -m venv .venv
 source .venv/bin/activate
 # Windows: .venv\Scripts\activate (cmd) or .\.venv\Scripts\Activate.ps1 (PowerShell)
 
+# 2. Install the Azrael CLI
 pip install pyazrael-cli
-# pip install "pyazrael-cli[duckdb]"
+# duckdb: pip install "pyazrael-cli[duckdb]"
 
+# 3. Scaffold the bundled minimal demo template and register its entry points
 azrael init
 pip install -e .
 
-# Run staging and treatment
+# 4. Ingest mock data, evaluate rules, and export the custodian review CSV
 azrael stage --config-dir config --recreate-db
 # duckdb: azrael stage --config-dir config --storage duckdb --db-path output/azrael-duckdb --recreate-db
 
+# 5. Execute treatments for custodian-approved rows. The exported review CSV has
+# no approval column, so --approve-all is required to treat every row; in real
+# use the custodian adds an Approved column (Y/N) to mark sign-off per row.
 azrael treat --approved-csv output/for_custodian_review.csv --stage-run-id <printed-id> --approve-all
 # duckdb: azrael treat --storage duckdb --db-path output/azrael-duckdb --approved-csv output/for_custodian_review.csv --stage-run-id <printed-id> --approve-all
 ```

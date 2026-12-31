@@ -81,20 +81,30 @@ The minimal demo template is bundled inside `pyazrael-cli` and scaffolded
 into a working directory via `azrael init`:
 
 ```bash
-# 1. Create a fresh project directory and scaffold the demo template
-mkdir demo-project && cd demo-project
-azrael init
+# 1. Create a project directory and activate a virtual environment
+mkdir demo-project
+cd demo-project
+python -m venv .venv
+source .venv/bin/activate
+# Windows: .venv\Scripts\activate (cmd) or .\.venv\Scripts\Activate.ps1 (PowerShell)
 
-# 2. Install the scaffolded project so its rules and providers are registered
+# 2. Install the Azrael CLI
+pip install pyazrael-cli
+# duckdb: pip install "pyazrael-cli[duckdb]"
+
+# 3. Scaffold the bundled minimal demo template and register its entry points
+azrael init
 pip install -e .
 
-# 3. Ingest mock data, evaluate rules, and export the custodian review CSV
+# 4. Ingest mock data, evaluate rules, and export the custodian review CSV
 azrael stage --config-dir config --recreate-db
+# duckdb: azrael stage --config-dir config --storage duckdb --db-path output/azrael-duckdb --recreate-db
 
-# 4. Execute treatments for custodian-approved rows. The exported review CSV has
+# 5. Execute treatments for custodian-approved rows. The exported review CSV has
 # no approval column, so --approve-all is required to treat every row; in real
 # use the custodian adds an Approved column (Y/N) to mark sign-off per row.
 azrael treat --approved-csv output/for_custodian_review.csv --stage-run-id <printed-id> --approve-all
+# duckdb: azrael treat --storage duckdb --db-path output/azrael-duckdb --approved-csv output/for_custodian_review.csv --stage-run-id <printed-id> --approve-all
 ```
 
 Or run the full cycle in one pass:

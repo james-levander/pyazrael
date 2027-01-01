@@ -1,4 +1,6 @@
-.PHONY: demo-stage demo-treat demo-dryrun demo-auto-run demo-duckdb demo-init test lint check build
+SHELL := /bin/bash
+
+.PHONY: demo-stage demo-treat demo-dryrun demo-auto-run demo-duckdb demo-init test lint check build tags pre-release release
 
 # Public distributions published to PyPI (mirrors .github/workflows/publish.yml).
 PUBLISH_PACKAGES := pyazrael-core pyazrael-sqlite pyazrael-duckdb pyazrael-cli
@@ -47,3 +49,43 @@ check: lint test demo-auto-run
 build:
 	rm -rf dist
 	for pkg in $(PUBLISH_PACKAGES); do uv build --package $$pkg --out-dir dist; done
+
+# List version tags, most recent first.
+tags:
+	@git tag -l 'v*' --sort=-creatordate
+
+# Release tagging helpers.  The tag is placed on the current commit; if that
+# commit already carries a tag, an empty "Release <tag>" commit is created
+# first so every tag is the only one on its commit (setuptools-scm cannot
+# disambiguate several tags pointing at the same commit).
+#
+#   make pre-release TAG=v0.3.0rc1  pre-release tag (publishes to TestPyPI)
+#   make release TAG=v0.3.0         final release tag (also publishes to PyPI)
+define release_body
+	set -euo pipefail; \
+	branch=$$(git rev-parse --abbrev-ref HEAD); \
+	if [ "$$branch" != "main" ]; then echo "must run on main (current: $$branch)" >&2; exit 1; fi; \
+	if ! git diff --quiet || ! git diff --cached --quiet; then echo "commit or stash your changes first" >&2; exit 1; fi; \
+	git pull --ff-only origin main >/dev/null; \
+	if git rev-parse -q --verify "refs/tags/$(TAG)" >/dev/null || git ls-remote --tags origin | grep -q "refs/tags/$(TAG)$$"; then \
+		echo "tag $(TAG) already exists locally or on origin" >&2; exit 1; \
+	fi; \
+	if [ -n "$$(git tag --points-at HEAD)" ]; then \
+		git commit --allow-empty -m "Release $(TAG)"; \
+	fi; \
+	git tag "$(TAG)"; \
+	git push origin main; \
+	git push origin "$(TAG)"; \
+	echo "pushed $(TAG); the publish workflow will run"
+endef
+
+pre-release:
+	@if [ -z "$(TAG)" ] || ! [[ "$(TAG)" =~ ^v[0-9]+\.[0-9]+\.[0-9]+rc[0-9]+$$ ]]; then \
+		echo "usage: make pre-release TAG=v0.3.0rc1" >&2; exit 1; \
+	fi
+	@$(release_body)
+
+release:
+	@if [ -z "$(TAG)" ]; then echo "usage: make release TAG=v0.3.0" >&2; exit 1; fi; \
+	case "$(TAG)" in v*[a-zA-Z]*) echo "release expects a final version like v0.3.0; use 'make pre-release TAG=...' for pre-releases" >&2; exit 1;; v*) ;; *) echo "usage: make release TAG=v0.3.0" >&2; exit 1;; esac
+	@$(release_body)

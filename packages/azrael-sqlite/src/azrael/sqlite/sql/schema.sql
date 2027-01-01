@@ -92,8 +92,6 @@ CREATE TABLE Repository (
     RepositoryTypeID INTEGER NOT NULL,
     RealmID INTEGER NOT NULL,
     CIID TEXT NOT NULL,
-    DataCustodianID TEXT NOT NULL,
-    DataCustodianName TEXT NOT NULL,
     ParentRepositoryID INTEGER NULL,
 
     CONSTRAINT FK_Repository_RepositoryType
@@ -143,6 +141,8 @@ CREATE TABLE Collection (
     TreatmentTypeID INTEGER NOT NULL,
     TreatmentCandidateScript TEXT NULL,
     TreatmentScript TEXT NULL,
+    DataCustodianID TEXT NOT NULL,
+    DataCustodianName TEXT NOT NULL,
 
     CONSTRAINT FK_Collection_Repository
         FOREIGN KEY (RepositoryID)

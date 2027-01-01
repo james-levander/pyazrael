@@ -188,8 +188,8 @@ STAGED_CANDIDATE_SQL = (
 CUSTODIAN_REVIEW_SQL = """
 SELECT
     d.RealmName,
-    a.DataCustodianID,
-    a.DataCustodianName,
+    r.DataCustodianID,
+    r.DataCustodianName,
     a.CIID,
     tc.TargetID,
     COALESCE(NULLIF(TRIM(s.Name), ''), tc.TargetID) AS TargetName,

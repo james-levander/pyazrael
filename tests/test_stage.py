@@ -51,36 +51,36 @@ def seed_reference_entities(conn: sqlite3.Connection) -> None:
 
     conn.execute(
         "INSERT INTO Repository (RepositoryID, RepositoryName, RepositoryTypeID, RealmID, "
-        "CIID, DataCustodianID, DataCustodianName) "
-        "VALUES (1, 'CRMAU', ?, 1, '1001', 'CUST-101', 'Alex Custodian')",
+        "CIID) "
+        "VALUES (1, 'CRMAU', ?, 1, '1001')",
         (repository_type,),
     )
     conn.execute(
         "INSERT INTO Repository (RepositoryID, RepositoryName, RepositoryTypeID, RealmID, "
-        "CIID, DataCustodianID, DataCustodianName) "
-        "VALUES (2, 'OTHER', ?, 1, '1002', 'CUST-101', 'Alex Custodian')",
+        "CIID) "
+        "VALUES (2, 'OTHER', ?, 1, '1002')",
         (repository_type,),
     )
     conn.execute(
         "INSERT INTO Repository (RepositoryID, RepositoryName, RepositoryTypeID, RealmID, "
-        "CIID, DataCustodianID, DataCustodianName) "
-        "VALUES (9, 'INVSYS', ?, 2, '2001', 'CUST-201', 'Taylor Custodian')",
+        "CIID) "
+        "VALUES (9, 'INVSYS', ?, 2, '2001')",
         (repository_type,),
     )
 
-    for collection_id, repository_id, name, script in (
-        (10, 1, "sales_order", "candidate_a"),
-        (20, 2, "other_entry", "candidate_b"),
-        (30, 1, "no_script", None),
-        (50, 9, "invoice_history", "candidate_billing_inv"),
+    for collection_id, repository_id, name, script, custodian_id, custodian_name in (
+        (10, 1, "sales_order", "candidate_a", "CUST-101", "Alex Custodian"),
+        (20, 2, "other_entry", "candidate_b", "CUST-101", "Alex Custodian"),
+        (30, 1, "no_script", None, "CUST-201", "Taylor Custodian"),
+        (50, 9, "invoice_history", "candidate_billing_inv", "CUST-201", "Taylor Custodian"),
     ):
         conn.execute(
             "INSERT INTO Collection (CollectionID, RepositoryID, CollectionName, "
             "CollectionTypeID, JurisdictionID, TreatmentTypeID, "
-            "TreatmentCandidateScript) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            "DataCustodianID, DataCustodianName, TreatmentCandidateScript) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (collection_id, repository_id, name, collection_type, jurisdiction,
-             treatment_type, script),
+             treatment_type, custodian_id, custodian_name, script),
         )
 
 

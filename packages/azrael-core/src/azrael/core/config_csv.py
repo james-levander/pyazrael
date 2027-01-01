@@ -1,8 +1,11 @@
-"""Pure-Python CSV helpers shared by the SQLite and DuckDB config modules.
+"""Pure-Python CSV helpers shared by the config modules, CLI reports and the
+custodian registry.
 
 None of these functions touch a database connection: they read and validate
 CSV files so that both storage backends can reuse identical parsing,
 mandatory-field checks and duplicate detection without duplicating the logic.
+The formula-injection helpers protect every CSV written for human review in
+spreadsheet applications.
 """
 
 from __future__ import annotations
@@ -54,6 +57,40 @@ def normalize_csv_row(row: dict[str, Any]) -> dict[str, Any]:
         key: (value.strip() if isinstance(value, str) else value)
         for key, value in row.items()
     }
+
+
+#: Characters that spreadsheet applications interpret as the start of a
+#: formula when a CSV cell is opened.  Values beginning with one of these
+#: are exported with a leading apostrophe so the spreadsheet treats the cell
+#: as text instead of executing it (CSV/formula-injection defence).
+_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def neutralize_formula(value: Any) -> Any:
+    """Prefix formula-like string values with a leading apostrophe.
+
+    Non-string values (ints, None, ...) pass through untouched; the csv
+    writer serialises them without any formula interpretation.
+    """
+    if isinstance(value, str) and value[:1] in _FORMULA_PREFIXES:
+        return f"'{value}"
+    return value
+
+
+def de_neutralize_formula(value: str) -> str:
+    """Reverse :func:`neutralize_formula` for values read back from CSV.
+
+    A leading apostrophe is only stripped when the following character is a
+    formula prefix, so values that legitimately start with an apostrophe
+    (e.g. ``"'O'Brien"``) survive the round trip untouched.
+
+    Known limitation: a legitimate value that itself starts with an
+    apostrophe followed by a formula prefix (``"'=foo"``) is
+    indistinguishable from a neutralised one and is stripped to ``"=foo"``.
+    """
+    if value[:1] == "'" and value[1:2] in _FORMULA_PREFIXES:
+        return value[1:]
+    return value
 
 
 def read_config_csv(path: Path) -> list[dict[str, Any]]:
@@ -205,6 +242,8 @@ __all__ = [
     "AKA_MANDATORY_FIELDS",
     "APP_CONFIG_MANDATORY_FIELDS",
     "EXCLUSION_MANDATORY_FIELDS",
+    "de_neutralize_formula",
+    "neutralize_formula",
     "normalize_csv_row",
     "read_config_csv",
     "read_udf_rows",

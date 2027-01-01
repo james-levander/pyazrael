@@ -20,6 +20,34 @@ repository and PyPI distributions use the `pyazrael-*` name prefix.
 [![PyPI](https://img.shields.io/pypi/v/pyazrael-core)](https://pypi.org/project/pyazrael-core/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
+## How Azrael works
+
+**Prerequisites**
+
+Before Azrael can run, the Data Owner must map the data landscape and make the key decisions:
+
+- A **Realm** is a broad business area (e.g. Billing, Sales), so identify which Realms your data relates to.
+- Each Realm contains one or more **Repositories** — the systems that hold the data — so identify the Repositories in scope for each Realm.
+- Each Repository contains one or more **Collections** — groups of like records that share one retention rule — so identify the Collections within each Repository. Since each Collection can have only one **Data Custodian** acting on behalf of the Data Owner, you may want to model Collections around each Data Owner's scope.
+- Each Collection holds data about one or more **Targets** — the customers, accounts, or entities the records belong to — so identify the Targets each Collection covers.
+- Determine the **Rules** that decide eligibility for treatment — the retention period and jurisdiction applied to each Collection.
+- Identify the authoritative **Event** sources that supply the activity data the Rules need (e.g. last order date, account closure date).
+- Name the **Data Custodian** accountable for reviewing candidates and executing treatment in each Collection.
+- Decide the **Treatment** applied to each Collection — purge, de-identify, or delete.
+
+**How data gets selected for treatment**
+
+- Targets generate **Events** — notable activity such as a last order, last invoice, or account closure.
+- Approved **Rules** examine that activity to decide which Targets are **Candidates** — their records have passed their retention period.
+- Candidates are listed in a review report for a person to check; only those signed off by the Data Owner proceed.
+- Approved Candidates are **Treated** — their records are purged, de-identified, or deleted, exactly as approved.
+
+**What gets recorded**
+
+- Every treatment leaves a permanent **TreatmentHeader** — the key facts captured before the data is removed.
+- Each header carries a permanent **TreatmentSummary** — the detail of what was treated, how much, and when.
+- Together they form the enduring audit trail: proof of what was done, and when.
+
 ## Why Azrael?
 
 Azrael addresses data retention and disposal in the awkward gap between simple scripting and heavyweight enterprise governance platforms:

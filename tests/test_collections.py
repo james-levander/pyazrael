@@ -58,13 +58,11 @@ def db_conn():
         RepositoryName,
         RepositoryTypeID,
         RealmID,
-        CIID,
-        DataCustodianID,
-        DataCustodianName
+        CIID
     )
     VALUES
-        (1, 'Repository 1', 1, 1, '744', 'CUST-202', 'Jordan Custodian'),
-        (2, 'Repository 2', 1, 1, '744', 'CUST-202', 'Jordan Custodian');
+        (1, 'Repository 1', 1, 1, '744'),
+        (2, 'Repository 2', 1, 1, '744');
     """)
     conn.commit()
 
@@ -111,6 +109,8 @@ def test_get_or_create_collection_new(db_conn):
         collection_type_id=COLLECTION_TYPE_A,
         treatment_type_id=TREATMENT_TYPE_1,
         jurisdiction_id=JURISDICTION_REGION_1,
+        data_custodian_id="CUST-202",
+        data_custodian_name="Jordan Custodian",
         treatment_candidate_script="echo 'hello'",
     )
     assert new_id == 1
@@ -134,6 +134,8 @@ def test_get_or_create_collection_existing(db_conn):
         collection_type_id=COLLECTION_TYPE_A,
         treatment_type_id=TREATMENT_TYPE_1,
         jurisdiction_id=JURISDICTION_REGION_1,
+        data_custodian_id="CUST-202",
+        data_custodian_name="Jordan Custodian",
         treatment_candidate_script=None,
     )
 
@@ -145,6 +147,8 @@ def test_get_or_create_collection_existing(db_conn):
         collection_type_id=COLLECTION_TYPE_A,
         treatment_type_id=TREATMENT_TYPE_1,
         jurisdiction_id=JURISDICTION_REGION_1,
+        data_custodian_id="CUST-202",
+        data_custodian_name="Jordan Custodian",
         treatment_candidate_script=None,
     )
 
@@ -170,6 +174,8 @@ def test_get_or_create_collection_rejects_blank_name(db_conn):
             collection_type_id=COLLECTION_TYPE_A,
             treatment_type_id=TREATMENT_TYPE_1,
             jurisdiction_id=JURISDICTION_REGION_1,
+            data_custodian_id="CUST-202",
+            data_custodian_name="Jordan Custodian",
             treatment_candidate_script="echo 'hello'",
         )
 
@@ -185,6 +191,8 @@ def test_get_or_create_collection_stores_blank_scripts_as_null(db_conn):
         collection_type_id=COLLECTION_TYPE_A,
         treatment_type_id=TREATMENT_TYPE_1,
         jurisdiction_id=JURISDICTION_REGION_1,
+        data_custodian_id="CUST-202",
+        data_custodian_name="Jordan Custodian",
         treatment_candidate_script=" ",
         treatment_script="",
     )
@@ -206,6 +214,8 @@ def test_get_or_create_collection_updates_config_on_reload(db_conn):
         collection_type_id=COLLECTION_TYPE_A,
         treatment_type_id=TREATMENT_TYPE_1,
         jurisdiction_id=JURISDICTION_REGION_1,
+        data_custodian_id="CUST-202",
+        data_custodian_name="Jordan Custodian",
         treatment_candidate_script="old_candidate",
         treatment_script=None,
     )
@@ -217,6 +227,8 @@ def test_get_or_create_collection_updates_config_on_reload(db_conn):
         collection_type_id=COLLECTION_TYPE_B,
         treatment_type_id=TREATMENT_TYPE_2,
         jurisdiction_id=JURISDICTION_REGION_2,
+        data_custodian_id="CUST-202",
+        data_custodian_name="Jordan Custodian",
         treatment_candidate_script="new_candidate",
         treatment_script="purge_crmau_sales_order",
     )
@@ -233,6 +245,96 @@ def test_get_or_create_collection_updates_config_on_reload(db_conn):
     assert row["TreatmentScript"] == "purge_crmau_sales_order"
 
 
+def test_get_or_create_collection_blank_custodian_is_rejected(db_conn):
+    """The custodian moved to Collection and stays NOT NULL: blanks must not store."""
+    for blank_field in ("data_custodian_id", "data_custodian_name"):
+        kwargs = {
+            "conn": db_conn,
+            "repository_id": REPOSITORY_ONE,
+            "collection_name": f"coll_{blank_field}",
+            "collection_type_id": COLLECTION_TYPE_A,
+            "treatment_type_id": TREATMENT_TYPE_1,
+            "jurisdiction_id": JURISDICTION_REGION_1,
+            "data_custodian_id": "CUST-202",
+            "data_custodian_name": "Jordan Custodian",
+            "treatment_candidate_script": "echo 'hello'",
+            blank_field: " ",
+        }
+        with pytest.raises(sqlite3.IntegrityError):
+            get_or_create_collection(**kwargs)
+
+    assert db_conn.execute("SELECT COUNT(*) AS N FROM Collection").fetchone()["N"] == 0
+
+
+def test_get_or_create_collection_updates_custodian_on_reload(db_conn):
+    """The custodian is a mutable collection attribute, updated like the scripts."""
+    first_id = get_or_create_collection(
+        conn=db_conn,
+        repository_id=REPOSITORY_ONE,
+        collection_name="sales_order",
+        collection_type_id=COLLECTION_TYPE_A,
+        treatment_type_id=TREATMENT_TYPE_1,
+        jurisdiction_id=JURISDICTION_REGION_1,
+        data_custodian_id="CUST-202",
+        data_custodian_name="Jordan Custodian",
+        treatment_candidate_script="old_candidate",
+    )
+
+    same_id = get_or_create_collection(
+        conn=db_conn,
+        repository_id=REPOSITORY_ONE,
+        collection_name="sales_order",
+        collection_type_id=COLLECTION_TYPE_A,
+        treatment_type_id=TREATMENT_TYPE_1,
+        jurisdiction_id=JURISDICTION_REGION_1,
+        data_custodian_id="CUST-101",
+        data_custodian_name="Alex Custodian",
+        treatment_candidate_script="old_candidate",
+    )
+
+    assert same_id == first_id
+    row = db_conn.execute(
+        "SELECT * FROM Collection WHERE CollectionID = ?", (same_id,)
+    ).fetchone()
+    assert row["DataCustodianID"] == "CUST-101"
+    assert row["DataCustodianName"] == "Alex Custodian"
+
+
+def test_same_repository_collections_may_have_different_custodians(db_conn):
+    """The feature this refactor exists for: one repository, two custodians."""
+    first_id = get_or_create_collection(
+        conn=db_conn,
+        repository_id=REPOSITORY_ONE,
+        collection_name="approved_by_alex",
+        collection_type_id=COLLECTION_TYPE_A,
+        treatment_type_id=TREATMENT_TYPE_1,
+        jurisdiction_id=JURISDICTION_REGION_1,
+        data_custodian_id="CUST-101",
+        data_custodian_name="Alex Custodian",
+        treatment_candidate_script="a",
+    )
+    second_id = get_or_create_collection(
+        conn=db_conn,
+        repository_id=REPOSITORY_ONE,
+        collection_name="approved_by_sam",
+        collection_type_id=COLLECTION_TYPE_A,
+        treatment_type_id=TREATMENT_TYPE_1,
+        jurisdiction_id=JURISDICTION_REGION_1,
+        data_custodian_id="CUST-102",
+        data_custodian_name="Sam Custodian",
+        treatment_candidate_script="b",
+    )
+
+    rows = db_conn.execute(
+        "SELECT CollectionName, DataCustodianID FROM Collection ORDER BY CollectionID"
+    ).fetchall()
+    assert [(r["CollectionName"], r["DataCustodianID"]) for r in rows] == [
+        ("approved_by_alex", "CUST-101"),
+        ("approved_by_sam", "CUST-102"),
+    ]
+    assert (first_id, second_id) == (1, 2)
+
+
 def test_get_or_create_collection_blank_script_clears_value(db_conn):
     """Blank script columns in config clear the stored value (full-sync semantics)."""
     collection_id = get_or_create_collection(
@@ -242,6 +344,8 @@ def test_get_or_create_collection_blank_script_clears_value(db_conn):
         collection_type_id=COLLECTION_TYPE_A,
         treatment_type_id=TREATMENT_TYPE_1,
         jurisdiction_id=JURISDICTION_REGION_1,
+        data_custodian_id="CUST-202",
+        data_custodian_name="Jordan Custodian",
         treatment_candidate_script="old_candidate",
         treatment_script="purge_crmau_sales_order",
     )
@@ -253,6 +357,8 @@ def test_get_or_create_collection_blank_script_clears_value(db_conn):
         collection_type_id=COLLECTION_TYPE_A,
         treatment_type_id=TREATMENT_TYPE_1,
         jurisdiction_id=JURISDICTION_REGION_1,
+        data_custodian_id="CUST-202",
+        data_custodian_name="Jordan Custodian",
         treatment_candidate_script="   ",
         treatment_script="",
     )
@@ -273,6 +379,8 @@ def test_get_or_create_collection_same_name_different_repository(db_conn):
         collection_type_id=COLLECTION_TYPE_A,
         treatment_type_id=TREATMENT_TYPE_1,
         jurisdiction_id=JURISDICTION_REGION_1,
+        data_custodian_id="CUST-202",
+        data_custodian_name="Jordan Custodian",
         treatment_candidate_script="a",
     )
     repo_two = get_or_create_collection(
@@ -282,6 +390,8 @@ def test_get_or_create_collection_same_name_different_repository(db_conn):
         collection_type_id=COLLECTION_TYPE_A,
         treatment_type_id=TREATMENT_TYPE_1,
         jurisdiction_id=JURISDICTION_REGION_1,
+        data_custodian_id="CUST-202",
+        data_custodian_name="Jordan Custodian",
         treatment_candidate_script="b",
     )
 

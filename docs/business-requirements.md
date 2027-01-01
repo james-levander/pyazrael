@@ -16,12 +16,12 @@ Azrael distinguishes two roles:
 
 - The **Data Owner** sets and approves the retention rules and definitions, and
   provides the sign-off approval before treatment.
-- The **Data Custodian** is the repository-level accountable person (code:
+- The **Data Custodian** is the collection-level accountable person (code:
   `DataCustodianID`/`DataCustodianName`, `azrael custodians`,
   `for_custodian_review.csv`) who reviews candidates and executes the approved
   treatment, and must obtain Data Owner sign-off before executing.
 
-The tool models the Data Custodian as the repository-level role; the Data Owner
+The tool models the Data Custodian as the collection-level role; the Data Owner
 is a governance/sign-off authority and is not modelled as a separate entity.
 Sign-off is captured by marking the approved rows in the `Approved` column of
 `for_custodian_review.csv` and passing that CSV to `azrael treat`. A CSV
@@ -72,7 +72,7 @@ backends, `config/` = example config CSVs).
 | ID | Area | Business requirement | Traceability to Implementation |
 | :--- | :--- | :--- | :--- |
 | BR-01 | Governance | The Data Owner/s shall approve rules to be implemented including the definitions, alignment with approved data retention timeframes, frequency of deletion etc. prior to treatment of data in scope. | `core/rules.py` (Rule); `config/application_config.csv` |
-| BR-02 | Data ownership | Each repository in scope shall have one or more identifiable Data Custodians responsible for reviewing candidates and executing the approved treatment. Treatment shall proceed only with Data Owner sign-off. Ownership information shall be refreshed for each treatment cycle to reflect changes in accountability as captured in the authoritative governance catalog or CMDB. | `config/application_config.csv` (CIID, DataCustodian*); `core/custodians.py`; `cli` `azrael custodians` |
+| BR-02 | Data ownership | Each collection in scope shall have an identifiable Data Custodian responsible for reviewing candidates and executing the approved treatment. Treatment shall proceed only with Data Owner sign-off. Ownership information shall be refreshed for each treatment cycle to reflect changes in accountability as captured in the authoritative governance catalog or CMDB. | `config/application_config.csv` (CIID, CollectionName, DataCustodian*); `core/custodians.py`; `cli` `azrael custodians` |
 | BR-03 | Event identification | Shall determine most recent relevant event using approved event sources. Examples of event sources include authoritative systems that record key lifecycle milestones (e.g., last invoice date, last order date, or account closure date). | `core/providers.py` (EventProvider); `EventType.TargetEventScript`; `EventStage`; `core/pipeline.py` `_sync_events` |
 | BR-04 | Identity linkage | Eligibility shall consider all linked identifiers belonging to the same entity, so activity recorded against another identifier is not overlooked. | `TargetAka`; `config/also_known_as_config.csv`; `core/rules.py` `resolve_eligibility` |
 | BR-05 | Retention eligibility | Shall determine eligibility using jurisdiction and latest relevant event date. Jurisdiction-specific rules shall be independently maintainable, even where the current rules are identical. | `core/rules.py` `determine_eligibility`; `Jurisdiction`; `Rule.outcome` |
@@ -97,9 +97,9 @@ backends, `config/` = example config CSVs).
 | Term | Description |
 | :--- | :--- |
 | Realm | The broad business data domain (e.g. BILLING, SALES). Each Realm has a `RealmHeaderScript` that produces the audit UDFs captured before treatment. |
-| Repository | The system that contains data needing assessment for treatment. Carries a Repository Type, a CIID, and a Data Custodian. |
+| Repository | The system that contains data needing assessment for treatment. Carries a Repository Type and a CIID. |
 | Repository Type | Broad classification of a repository, e.g. SoR (Source of Record) or SSoR (Single Source of Record). |
-| Collection | A logical group of records within a Repository and Jurisdiction that share one treatment. May carry a `TreatmentCandidateScript` and a `TreatmentScript`. |
+| Collection | A logical group of records within a Repository and Jurisdiction that share one treatment. Carries a Data Custodian (`DataCustodianID`/`DataCustodianName`). May carry a `TreatmentCandidateScript` and a `TreatmentScript`. |
 | Collection Type | Broad classification of a collection, e.g. Reference Data, Master Data, or Transaction Data. |
 | Jurisdiction | The regulatory jurisdiction of a collection (e.g. US, EU, APAC); drives the eligibility rules applied. |
 | Target | The ultimate subject of treatment (e.g. a customer, account, or entity), identified by `TargetID`. |
@@ -129,8 +129,8 @@ backends, `config/` = example config CSVs).
 | Term | Description |
 | :--- | :--- |
 | Data Owner | The governance role that sets and approves the retention rules/definitions and provides the sign-off approval before treatment. Receives the review and outcome reports. |
-| Data Custodian | The repository-level accountable person (`DataCustodianID`/`DataCustodianName`) who reviews candidates and executes the approved treatment; must obtain Data Owner sign-off before executing. |
-| CIID | A configuration item or repository-level identifier in the application config; each CIID maps to exactly one Data Custodian. |
+| Data Custodian | The collection-level accountable person (`DataCustodianID`/`DataCustodianName`) who reviews candidates and executes the approved treatment; must obtain Data Owner sign-off before executing. |
+| CIID | A configuration item or repository-level identifier in the application config. Custodians are assigned per collection, so the custodian registry is keyed on (CIID, CollectionName); collections within one repository may have different custodians. |
 | Config Entry History | Tracks configuration loaded into the tool over time (audit). `EntryRowJson` holds the loaded row; `EntryRowHash` (SHA256) detects duplicates. |
 
 ### Implementation concepts

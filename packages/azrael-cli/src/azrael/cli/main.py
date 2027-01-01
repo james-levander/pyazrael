@@ -456,7 +456,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
     custodians_export_parser = custodians_subparsers.add_parser(
         "export",
-        help="Export the CIID -> custodian mapping to data_custodians.csv.",
+        help=(
+            "Export the (CIID, CollectionName) -> custodian mapping to "
+            "data_custodians.csv."
+        ),
     )
     custodians_export_parser.add_argument(
         "--config-dir",
@@ -780,7 +783,7 @@ def _resolve_app_config(config_dir: Path) -> Path:
 
 
 def run_custodian_export(args: argparse.Namespace) -> list[dict[str, str]]:
-    """Export the CIID -> custodian mapping from the app config to a CSV."""
+    """Export the (CIID, CollectionName) -> custodian mapping to a CSV."""
     app_config = _resolve_app_config(args.config_dir)
     output = args.output or (args.config_dir / DATA_CUSTODIANS_FILENAME)
     return export_custodians(app_config, output)

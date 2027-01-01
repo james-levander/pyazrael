@@ -13,6 +13,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from azrael.core.config_csv import de_neutralize_formula, neutralize_formula
 from azrael.core.models import normalize_target_id
 
 logger = logging.getLogger(__name__)
@@ -43,43 +44,6 @@ TREATMENT_SUMMARY_FIELDNAMES = (
 
 _APPROVED_COLUMN_ALIASES = frozenset({"approved", "approvals"})
 
-#: Characters that spreadsheet applications interpret as the start of a
-#: formula when a CSV cell is opened.  Values beginning with one of these
-#: are exported with a leading apostrophe so the spreadsheet treats the cell
-#: as text instead of executing it (CSV/formula-injection defence).
-_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
-
-
-def _neutralize_formula(value: Any) -> Any:
-    """Prefix formula-like string values with a leading apostrophe.
-
-    Non-string values (ints, None, ...) pass through untouched; the csv
-    writer serialises them without any formula interpretation.
-    """
-    if isinstance(value, str) and value[:1] in _FORMULA_PREFIXES:
-        return f"'{value}"
-    return value
-
-
-def _de_neutralize_formula(value: str) -> str:
-    """Reverse :func:`_neutralize_formula` for values read back from CSV.
-
-    A leading apostrophe is only stripped when the following character is a
-    formula prefix, so values that legitimately start with an apostrophe
-    (e.g. ``"'O'Brien"``) survive the round trip untouched.
-
-    Known limitation: a legitimate value that itself starts with an
-    apostrophe followed by a formula prefix (``"'=foo"``) is
-    indistinguishable from a neutralised one and is stripped to ``"=foo"``.
-    The trigger is near-impossible in target identifiers and the outcome is
-    fail-closed — the de-neutralised triple no longer matches a staged
-    candidate, so the row is reported unapproved and never treated — hence
-    the export does not escape pre-existing leading apostrophes.
-    """
-    if value[:1] == "'" and value[1:2] in _FORMULA_PREFIXES:
-        return value[1:]
-    return value
-
 
 def _find_approved_column(fieldnames: Sequence[str]) -> str | None:
     """Return the actual header name of the approval column, if present.
@@ -105,7 +69,7 @@ def _write_mapping_rows(
         writer = csv.DictWriter(csvfile, fieldnames=list(fieldnames))
         writer.writeheader()
         writer.writerows(
-            {key: _neutralize_formula(value) for key, value in row.items()}
+            {key: neutralize_formula(value) for key, value in row.items()}
             for row in data
         )
     logger.info("Wrote %d row(s) to %s", len(data), output_path)
@@ -154,9 +118,9 @@ def write_treatment_header(
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="utf-8", newline="") as csvfile:
         writer = csv.writer(csvfile)
-        writer.writerow([_neutralize_formula(name) for name in header])
+        writer.writerow([neutralize_formula(name) for name in header])
         writer.writerows(
-            [_neutralize_formula(value) for value in row]
+            [neutralize_formula(value) for value in row]
             for row in validated_records
         )
     logger.info("Wrote %d row(s) to %s", len(validated_records), output_path)
@@ -187,7 +151,7 @@ def read_approved_candidates(
 
     TargetID, RepositoryName, and CollectionName are de-neutralised before
     use: a leading apostrophe followed by a formula character (the marker
-    written by :func:`_neutralize_formula` on export) is stripped, so
+    written by :func:`~azrael.core.config_csv.neutralize_formula` on export) is stripped, so
     identifiers survive a round trip through the review file unchanged.
 
     Rows marked as approved whose TargetID, RepositoryName, or CollectionName
@@ -218,10 +182,10 @@ def read_approved_candidates(
                 if flag not in {"Y", "YES", "TRUE", "1"}:
                     continue
             target_id = normalize_target_id(
-                _de_neutralize_formula((row.get("TargetID") or "").strip())
+                de_neutralize_formula((row.get("TargetID") or "").strip())
             )
-            repo_name = _de_neutralize_formula((row.get("RepositoryName") or "").strip())
-            coll_name = _de_neutralize_formula((row.get("CollectionName") or "").strip())
+            repo_name = de_neutralize_formula((row.get("RepositoryName") or "").strip())
+            coll_name = de_neutralize_formula((row.get("CollectionName") or "").strip())
             missing = [
                 field
                 for field, value in (

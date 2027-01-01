@@ -99,12 +99,11 @@ def test_repository_ciid_has_text_affinity(db_conn):
     db_conn.execute(
         """
         INSERT INTO Repository (
-            RepositoryID, RepositoryName, RealmID, RepositoryTypeID, CIID,
-            DataCustodianID, DataCustodianName
+            RepositoryID, RepositoryName, RealmID, RepositoryTypeID, CIID
         )
         VALUES
-            (1, 'CRMAU', 1, 1, '2001', 'CUST-201', 'Taylor Custodian'),
-            (2, 'OTHER', 1, 1, 'CI-001', 'CUST-201', 'Taylor Custodian')
+            (1, 'CRMAU', 1, 1, '2001'),
+            (2, 'OTHER', 1, 1, 'CI-001')
         """
     )
 

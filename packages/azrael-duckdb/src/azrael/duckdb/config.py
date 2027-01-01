@@ -356,8 +356,6 @@ def get_or_create_repository(
     realm_id: int,
     repository_type_id: int | None,
     ciid: str | None,
-    data_custodian_id: str | None,
-    data_custodian_name: str | None,
 ) -> int:
     lookup_name = null_if_blank(repository_name)
 
@@ -367,8 +365,7 @@ def get_or_create_repository(
     # the last realm seen and silently repoint that realm's collections.
     row = conn.execute(
         """
-        SELECT RepositoryID, RepositoryDescription, RepositoryTypeID, CIID,
-               DataCustodianID, DataCustodianName
+        SELECT RepositoryID, RepositoryDescription, RepositoryTypeID, CIID
         FROM Repository
         WHERE RepositoryName IS NOT DISTINCT FROM ? AND RealmID IS NOT DISTINCT FROM ?
         """,
@@ -389,8 +386,6 @@ def get_or_create_repository(
             "RepositoryDescription": null_if_blank(repository_description),
             "RepositoryTypeID": repository_type_id,
             "CIID": null_if_blank(ciid),
-            "DataCustodianID": null_if_blank(data_custodian_id),
-            "DataCustodianName": null_if_blank(data_custodian_name),
         }
         changed = {
             column: value for column, value in desired.items() if row[column] != value
@@ -412,8 +407,6 @@ def get_or_create_repository(
             "RealmID",
             "RepositoryTypeID",
             "CIID",
-            "DataCustodianID",
-            "DataCustodianName",
         ),
         values=(
             lookup_name,
@@ -421,8 +414,6 @@ def get_or_create_repository(
             realm_id,
             repository_type_id,
             null_if_blank(ciid),
-            null_if_blank(data_custodian_id),
-            null_if_blank(data_custodian_name),
         ),
         key_columns=("RepositoryID",),
     )
@@ -435,6 +426,8 @@ def get_or_create_collection(
     collection_type_id: int | None,
     treatment_type_id: int | None,
     jurisdiction_id: int | None,
+    data_custodian_id: str | None,
+    data_custodian_name: str | None,
     treatment_candidate_script: str | None,
     treatment_script: str | None = None,
 ) -> int:
@@ -443,7 +436,8 @@ def get_or_create_collection(
     row = conn.execute(
         """
         SELECT CollectionID, CollectionTypeID, TreatmentTypeID, JurisdictionID,
-               TreatmentCandidateScript, TreatmentScript
+               TreatmentCandidateScript, TreatmentScript,
+               DataCustodianID, DataCustodianName
         FROM Collection
         WHERE RepositoryID = ? AND CollectionName IS NOT DISTINCT FROM ?
         """,
@@ -452,8 +446,9 @@ def get_or_create_collection(
 
     if row:
         collection_id = row["CollectionID"]
-        # Config reload semantics: refresh the mutable attributes (scripts and
-        # reference assignments) so config edits take effect without a rebuild.
+        # Config reload semantics: refresh the mutable attributes (scripts,
+        # reference assignments and the approving custodian) so config edits
+        # take effect without a rebuild.
         # NOTE: only columns whose value actually changed are set.  DuckDB
         # rejects any update touching an outgoing FK column (CollectionTypeID,
         # TreatmentTypeID, JurisdictionID) on a row that an incoming FK
@@ -467,6 +462,8 @@ def get_or_create_collection(
             "JurisdictionID": jurisdiction_id,
             "TreatmentCandidateScript": null_if_blank(treatment_candidate_script),
             "TreatmentScript": null_if_blank(treatment_script),
+            "DataCustodianID": null_if_blank(data_custodian_id),
+            "DataCustodianName": null_if_blank(data_custodian_name),
         }
         changed = {
             column: value for column, value in desired.items() if row[column] != value
@@ -490,6 +487,8 @@ def get_or_create_collection(
             "JurisdictionID",
             "TreatmentCandidateScript",
             "TreatmentScript",
+            "DataCustodianID",
+            "DataCustodianName",
         ),
         values=(
             repository_id,
@@ -499,6 +498,8 @@ def get_or_create_collection(
             jurisdiction_id,
             null_if_blank(treatment_candidate_script),
             null_if_blank(treatment_script),
+            null_if_blank(data_custodian_id),
+            null_if_blank(data_custodian_name),
         ),
         key_columns=("CollectionID",),
     )
@@ -1074,8 +1075,6 @@ def seed_app_config_from_csv(
                 realm_id,
                 repository_type_id,
                 row.get("CIID"),
-                row.get("DataCustodianID"),
-                row.get("DataCustodianName"),
             )
             collection_type_id = get_collection_type(conn, row["CollectionTypeName"])
             treatment_type_id = get_treatment_type(conn, row["TreatmentTypeName"])
@@ -1088,6 +1087,8 @@ def seed_app_config_from_csv(
                 collection_type_id=collection_type_id,
                 treatment_type_id=treatment_type_id,
                 jurisdiction_id=jurisdiction_id,
+                data_custodian_id=row.get("DataCustodianID"),
+                data_custodian_name=row.get("DataCustodianName"),
                 treatment_candidate_script=row.get("TreatmentCandidateScript"),
                 treatment_script=row.get("TreatmentScript"),
             )

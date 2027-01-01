@@ -370,8 +370,9 @@ def test_export_treated_data_summary_preserves_history_when_lookups_missing(
         conn.execute("PRAGMA foreign_keys = OFF")
         conn.execute(
             "INSERT INTO Collection (CollectionID, RepositoryID, CollectionName, "
-            "CollectionTypeID, JurisdictionID, TreatmentTypeID) "
-            "VALUES (900, ?, 'orphan_entry', 999, 888, 999)",
+            "CollectionTypeID, JurisdictionID, TreatmentTypeID, "
+            "DataCustodianID, DataCustodianName) "
+            "VALUES (900, ?, 'orphan_entry', 999, 888, 999, 'CUST-101', 'Alex')",
             (report.repository_id,),
         )
         conn.execute(

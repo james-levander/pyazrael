@@ -225,8 +225,6 @@ class EntityFactory:
         ciid: str = "2001",
         repository_type_id: int | None = None,
         description: str | None = "Test repository",
-        data_custodian_id: str = "CUST-201",
-        data_custodian_name: str = "Taylor Custodian",
     ) -> int:
         """Create a repository. ``ciid`` is a string: the helper trims it."""
         realm = self.realm() if realm_id is None else realm_id
@@ -243,8 +241,6 @@ class EntityFactory:
                 realm,
                 repo_type,
                 ciid,
-                data_custodian_id,
-                data_custodian_name,
             )
         )
 
@@ -257,6 +253,8 @@ class EntityFactory:
         collection_type_id: int | None = None,
         treatment_type_id: int | None = None,
         jurisdiction_id: int | None = None,
+        data_custodian_id: str = "CUST-201",
+        data_custodian_name: str = "Taylor Custodian",
     ) -> int:
         """Create a collection, defaulting its type/reference columns from seed."""
         repo = self.repository() if repository_id is None else repository_id
@@ -273,6 +271,8 @@ class EntityFactory:
                 if treatment_type_id is None
                 else treatment_type_id,
                 refs.jurisdiction if jurisdiction_id is None else jurisdiction_id,
+                data_custodian_id,
+                data_custodian_name,
                 candidate_script,
                 treatment_script,
             )

@@ -1706,9 +1706,11 @@ class DuckDbParquetStore:
                             tc.NumberOfRecords,
                             tc.QueryDate,
                             CAST(current_date AS VARCHAR),
-                            a.DataCustodianID,
-                            a.DataCustodianName
+                            c.DataCustodianID,
+                            c.DataCustodianName
                         FROM CandidateStage tc
+                        INNER JOIN Collection c
+                            ON tc.CollectionID = c.CollectionID
                         INNER JOIN Repository a
                             ON tc.RepositoryID = a.RepositoryID
                         INNER JOIN TreatedTarget thr

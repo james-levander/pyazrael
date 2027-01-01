@@ -348,11 +348,11 @@ Loaded from `--config-dir` (default `config/`) during `sync_configuration`:
 
 | File | Purpose |
 | :--- | :--- |
-| `application_config.csv` | The Realm → Repository → Collection hierarchy: types, CIID, custodian per CIID, jurisdictions, treatment types, and the script names (`RealmHeaderScript`, `TargetEventScript`, `TreatmentCandidateScript`, `TreatmentScript`) |
+| `application_config.csv` | The Realm → Repository → Collection hierarchy: types, CIID, custodian per (CIID, CollectionName), jurisdictions, treatment types, and the script names (`RealmHeaderScript`, `TargetEventScript`, `TreatmentCandidateScript`, `TreatmentScript`) |
 | `user_defined_fields.csv` | Maps `UDF_01`–`UDF_10` to business field names per realm (header evidence) |
 | `exclusion_config.csv` | Targets excluded from treatment (e.g. Legal Hold) with reason and responsible custodian |
 | `also_known_as_config.csv` | `TargetID` alias pairs for identity linkage |
-| `data_custodians.csv` | Standalone custodian registry, exported/updated via `azrael custodians` |
+| `data_custodians.csv` | Derived custodian registry keyed on (CIID, CollectionName), exported/updated via `azrael custodians` |
 
 `azrael init-config` writes starter templates for customization. Script names
 in the templates are placeholders that match no plugin — edit them to match

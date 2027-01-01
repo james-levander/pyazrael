@@ -70,8 +70,6 @@ def test_get_or_create_repository(db_conn):
         realm_id=realm_id,
         repository_type_id=repository_type_id,
         ciid="CI-001",
-        data_custodian_id="DC-001",
-        data_custodian_name="Custodian1",
     )
     assert repo_id == 1
 
@@ -82,18 +80,14 @@ def test_get_or_create_repository(db_conn):
         realm_id=realm_id,
         repository_type_id=repository_type_id,
         ciid="CI-002",
-        data_custodian_id="DC-002",
-        data_custodian_name="Custodian2",
     )
     assert repo_id_again == 1
 
     row = db_conn.execute(
-        "SELECT RepositoryDescription, CIID, DataCustodianID, DataCustodianName FROM Repository WHERE RepositoryID=1"
+        "SELECT RepositoryDescription, CIID FROM Repository WHERE RepositoryID=1"
     ).fetchone()
     assert row["RepositoryDescription"] == "Different Description"
     assert row["CIID"] == "CI-002"
-    assert row["DataCustodianID"] == "DC-002"
-    assert row["DataCustodianName"] == "Custodian2"
 
 
 def test_get_or_create_repository_blank_optional_field_normalises_to_null(db_conn):
@@ -108,8 +102,6 @@ def test_get_or_create_repository_blank_optional_field_normalises_to_null(db_con
         realm_id=realm_id,
         repository_type_id=repository_type_id,
         ciid="CI-001",
-        data_custodian_id="DC-001",
-        data_custodian_name="Custodian1",
     )
 
     assert repo_id == 1
@@ -117,28 +109,22 @@ def test_get_or_create_repository_blank_optional_field_normalises_to_null(db_con
     assert row["RepositoryName"] == "Repo1"
     assert row["RepositoryDescription"] is None
     assert row["CIID"] == "CI-001"
-    assert row["DataCustodianID"] == "DC-001"
-    assert row["DataCustodianName"] == "Custodian1"
 
 
 def test_get_or_create_repository_blank_mandatory_field_is_rejected(db_conn):
-    """CIID, DataCustodianID and DataCustodianName are NOT NULL in production."""
+    """CIID is NOT NULL in production (the custodian now lives on Collection)."""
     realm_id = get_or_create_realm(db_conn, "Prod", "find_prod_header")
     repository_type_id = get_repository_type(db_conn, "SOR")
 
-    for blank_field in ("ciid", "data_custodian_id", "data_custodian_name"):
-        kwargs = {
-            "repository_name": "Repo1",
-            "repository_description": "Desc1",
-            "realm_id": realm_id,
-            "repository_type_id": repository_type_id,
-            "ciid": "CI-001",
-            "data_custodian_id": "DC-001",
-            "data_custodian_name": "Custodian1",
-            blank_field: " ",
-        }
-        with pytest.raises(sqlite3.IntegrityError):
-            get_or_create_repository(db_conn, **kwargs)
+    kwargs = {
+        "repository_name": "Repo1",
+        "repository_description": "Desc1",
+        "realm_id": realm_id,
+        "repository_type_id": repository_type_id,
+        "ciid": " ",
+    }
+    with pytest.raises(sqlite3.IntegrityError):
+        get_or_create_repository(db_conn, **kwargs)
 
     assert db_conn.execute("SELECT COUNT(*) FROM Repository").fetchone()[0] == 0
 
@@ -156,8 +142,6 @@ def test_get_or_create_repository_rejects_blank_name(db_conn):
             realm_id=realm_id,
             repository_type_id=repository_type_id,
             ciid="CI-001",
-            data_custodian_id="DC-001",
-            data_custodian_name="Custodian1",
         )
 
     assert db_conn.execute("SELECT COUNT(*) FROM Repository").fetchone()[0] == 0
@@ -176,8 +160,6 @@ def test_same_repository_name_in_different_realms_creates_two_rows(db_conn):
         realm_id=billing_realm_id,
         repository_type_id=repository_type_id,
         ciid="1001",
-        data_custodian_id="CUST-101",
-        data_custodian_name="Alex Custodian",
     )
     sales_repo_id = get_or_create_repository(
         db_conn,
@@ -186,8 +168,6 @@ def test_same_repository_name_in_different_realms_creates_two_rows(db_conn):
         realm_id=sales_realm_id,
         repository_type_id=repository_type_id,
         ciid="2001",
-        data_custodian_id="CUST-201",
-        data_custodian_name="Taylor Custodian",
     )
 
     assert billing_repo_id != sales_repo_id
@@ -199,8 +179,6 @@ def test_same_repository_name_in_different_realms_creates_two_rows(db_conn):
         realm_id=billing_realm_id,
         repository_type_id=repository_type_id,
         ciid="1001",
-        data_custodian_id="CUST-101",
-        data_custodian_name="Alex Custodian",
     )
 
     by_realm = {
@@ -210,4 +188,4 @@ def test_same_repository_name_in_different_realms_creates_two_rows(db_conn):
     assert set(by_realm) == {billing_realm_id, sales_realm_id}
     assert by_realm[billing_realm_id]["RepositoryDescription"] == "Renamed for BILLING"
     assert by_realm[sales_realm_id]["RepositoryDescription"] == "Legacy Invoicing System"
-    assert by_realm[sales_realm_id]["DataCustodianName"] == "Taylor Custodian"
+    assert by_realm[sales_realm_id]["CIID"] == "2001"

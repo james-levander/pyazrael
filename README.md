@@ -141,7 +141,12 @@ names your plugin registers under the `azrael.providers.*` entry points.
 - `azrael init` — copy the minimal demo template files into the current directory
 - `azrael init-config` — write starter config CSVs into a directory for customization
 
-Run `azrael --help` (or `azrael <command> --help`) for all options.
+Running `azrael` with no subcommand defaults to `run`. Run `azrael --help`
+(or `azrael <command> --help`) for all options.
+
+`stage`, `treat`, `run`, and `custodians update` also accept `--dryrun`:
+validate the configuration CSVs, provider wiring, and rules without
+executing treatments or modifying the database.
 
 ## Extending Azrael
 
@@ -149,6 +154,10 @@ Plugins are discovered via entry points:
 
 - `azrael.rules` — rule sets (eligibility logic)
 - `azrael.providers.header` / `.event` / `.candidate` / `.treatment` — data providers
+
+Multiple rule sets can be installed side by side; select one per run with
+`--rule-set` on `stage` or `run` (a single installed rule set is
+auto-selected).
 
 **Data-minimization contract:** rules receive only the fixed `TargetEvent`
 fields (`TargetID`, `Name`, `JurisdictionID`, `EventTypeID`,
@@ -180,6 +189,8 @@ make demo-auto-run  # full stage/treat demo (scaffolds a fresh demo project)
 Because Azrael executes custom treatment providers that may permanently delete, archive, or anonymize records, follow safe rollout practices when configuring new rules:
 
 - **Dry-run with `stage` first:** Always run `azrael stage` and inspect the generated `output/for_custodian_review.csv` before running `azrael treat` or enabling `--approve-all` in production.
+- **Validate with `--dryrun`:** `azrael stage --dryrun` (also on `treat`, `run`, and `custodians update`) checks the configuration CSVs, provider wiring, and rules without executing treatments or writing rows—safe to run against production configuration.
+- **Ledger protection on `run --recreate-db`:** Azrael refuses `--recreate-db` with `run` unless you also pass `--yes`: that combination drops the treatment ledger (`TreatedTarget`/`TreatmentSummary`) and re-executes destructive treatments in the same invocation. Use `azrael stage --recreate-db` followed by `azrael treat` to keep the ledger intact.
 - **Verify treatment scripts:** Custom `azrael.providers.treatment` entry points execute with the permissions of the calling user—validate inputs and test against non-production data before automating schedules.
 - **Protect audit state:** Keep your SQLite database or DuckDB/Parquet output directory backed up and access-controlled, as `TreatmentSummary` acts as the idempotency ledger preventing duplicate treatments. Note that the same directory also holds transient staging rows (`EventStage`, `CandidateStage`, `HeaderStage`) from the most recent run and persistent identity/audit tables (`Target`, `TreatedTarget`, `TargetAka`) beyond the ledger; use `azrael flush-stage` to clear staging residue before archiving or sharing a backup.
 

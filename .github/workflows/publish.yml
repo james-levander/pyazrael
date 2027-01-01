@@ -37,7 +37,7 @@ jobs:
       - name: Build packages
         run: |
           for pkg in pyazrael-core pyazrael-sqlite pyazrael-duckdb pyazrael-cli; do
-            uv build --package "$pkg" --out-dir dist
+            uv build --package "$pkg" --sdist --wheel --out-dir dist
           done
           ls -la dist/
 
@@ -52,6 +52,13 @@ jobs:
           if not wheels:
               raise SystemExit("No pyazrael_core wheel found in dist/")
           version = os.path.basename(wheels[0]).split("-")[1]
+          if os.environ.get("GITHUB_REF_TYPE") == "tag":
+              tag = os.environ.get("GITHUB_REF_NAME", "")
+              expected = tag[1:] if tag.startswith("v") else tag
+              if Version(version) != Version(expected):
+                  raise SystemExit(
+                      f"Built version {version} does not match tag {tag!r}"
+                  )
           v = Version(version)
           is_final = "true" if not (v.is_prerelease or v.local) else "false"
           print(f"version={version}")

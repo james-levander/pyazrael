@@ -22,19 +22,23 @@ repository and PyPI distributions use the `pyazrael-*` name prefix.
 
 ## Why Azrael?
 
-Data retention and disposal sit in an awkward gap between simple scripting and
-heavyweight enterprise governance platforms:
+Azrael addresses data retention and disposal in the awkward gap between simple scripting and heavyweight enterprise governance platforms:
 
-- **More than an expression engine:** Generic rule libraries evaluate
-  in-memory conditions, but leave you to build cross-system event ingestion,
-  identity linking (`TargetAka`), legal holds/exclusions, and audit logs from
-  scratch.
+- **Provides the core framework:** Orchestrates the end-to-end process
+  and captures an enduring audit record of each treatment. Just configure
+  and implement the required event, candidate, treatment, and header logic for each of the repositories that you need to manage.
+- **Not just for database assets:** The logic in the pluggable providers
+  can apply to structured or unstructured data. You can easily implement
+  logic to look at file metadata and treat files in file systems.
+- **Helps manage retention in vendor systems:** Send requests to external
+  vendors to treat data and then record the treatment summary.
 - **Flexible approval gates (manual or automated):** Separating `stage`
   (exporting `for_custodian_review.csv`) from `treat` (requiring explicit
-  custodian sign-off before running destructive scripts) mirrors real compliance
-  workflows—while `azrael run --approve-all` lets you automate both stages in
-  a single pass when a data owner has pre-approved standing rules (such as
-  automatically purging routine monthly batches once they pass a set age).
+  custodian sign-off before running destructive scripts) mirrors real
+  compliance workflows—while `azrael run --approve-all` lets you automate
+  both stages in a single pass when a data owner has pre-approved standing
+  rules (such as automatically purging routine monthly batches once they
+  pass a set age).
 - **Idempotent audit ledger:** Every treated `(TargetID, CollectionID)` pair
   is recorded in a durable ledger (`TreatmentSummary`), guaranteeing that
   re-runs never execute destructive actions twice.
@@ -73,7 +77,7 @@ pip install "pyazrael-cli[duckdb]"
 SQLite is included by default for local or single-node runs. The optional
 `duckdb` extra (`--storage duckdb`) writes state and audit records as Parquet
 files—designed for cloud archive workflows (such as Amazon S3) where an AWS
-Glue Crawler can catalog the Parquet output for querying in Amazon Athena.
+Glue Crawler can catalog the Parquet output for viewing in Amazon Athena.
 
 ## Quickstart
 

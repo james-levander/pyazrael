@@ -9,9 +9,10 @@ and persists only the audit evidence you choose to retain to record what was
 treated and when.
 
 See the [Business Requirements](docs/business-requirements.md) document for the
-full requirement set, domain model, and process overview, and the
-[Technical Overview](docs/technical-overview.md) for the architecture,
-repository layout, and data model.
+full requirement set, domain model, and process overview — Section 5 maps the
+domain hierarchy onto a physical-archive analogy (locked rooms, filing cabinets,
+drawers) if a mental model helps — and the [Technical Overview](docs/technical-overview.md)
+for the architecture, repository layout, and data model.
 
 The tool, its CLI (`azrael`), and its documentation are called Azrael; the
 repository and PyPI distributions use the `pyazrael-*` name prefix.
@@ -33,14 +34,14 @@ Before Azrael can run, the Data Owner must map the data landscape and make the k
 - Determine the **Rules** that decide eligibility for treatment — the retention period and jurisdiction applied to each Collection.
 - Identify the authoritative **Event** sources that supply the activity data the Rules need (e.g. last order date, account closure date).
 - Name the **Data Custodian** accountable for reviewing candidates and executing treatment in each Collection.
-- Decide the **Treatment** applied to each Collection — purge, de-identify, or delete.
+- Decide the **Treatment** applied to each Collection — purge or de-identify based on the approved method.
 
 **How data gets selected for treatment**
 
 - Targets generate **Events** — notable activity such as a last order, last invoice, or account closure.
 - Approved **Rules** examine that activity to decide which Targets are **Candidates** — their records have passed their retention period.
 - Candidates are listed in a review report for a person to check; only those signed off by the Data Owner proceed.
-- Approved Candidates are **Treated** — their records are purged, de-identified, or deleted, exactly as approved.
+- Approved Candidates are **Treated** — their records are purged or de-identified based on the approved method.
 
 **What gets recorded**
 
@@ -214,7 +215,7 @@ make demo-auto-run  # full stage/treat demo (scaffolds a fresh demo project)
 
 ## Security & Data Safety
 
-Because Azrael executes custom treatment providers that may permanently delete, archive, or anonymize records, follow safe rollout practices when configuring new rules:
+Because Azrael executes custom treatment providers that permanently purge or de-identify records, follow safe rollout practices when configuring new rules:
 
 - **Dry-run with `stage` first:** Always run `azrael stage` and inspect the generated `output/for_custodian_review.csv` before running `azrael treat` or enabling `--approve-all` in production.
 - **Validate with `--dryrun`:** `azrael stage --dryrun` (also on `treat`, `run`, and `custodians update`) checks the configuration CSVs, provider wiring, and rules without executing treatments or writing rows—safe to run against production configuration.

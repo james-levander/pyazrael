@@ -120,8 +120,8 @@ backends, `config/` = example config CSVs).
 
 | Term | Description |
 | :--- | :--- |
-| Treatment Type | The treatment applied to a collection, e.g. Purge, De-Identify, or Delete at archive decommission. |
-| Treatment | How remediation is applied to a collection (e.g. De-Identify, Purge, Delete at archive decommission), executed by a `TreatmentScript`. |
+| Treatment Type | The treatment applied to a collection, e.g. Purge or De-Identify. |
+| Treatment | How remediation is applied to a collection (e.g. De-Identify or Purge), executed by a `TreatmentScript`. |
 | User Defined Field (UDF) | Maps `UDF_01`–`UDF_10` to a business field name per Realm; captured as header evidence before purge. |
 
 ### People and configuration
@@ -146,15 +146,19 @@ backends, `config/` = example config CSVs).
 
 This is similar to how a traditional physical archive was managed:
 
-| Diagram Layer | Traditional Physical Archive |
+| Diagram Layer | Physical Archive Analogy |
 | :--- | :--- |
-| Realm | Section or Series (e.g. BILLING), the compactus bay or run |
-| Repository | Functional area or Sub-series (e.g. Invoicing, Accounts Receivable) |
-| Collection | Record class or File series, a group of like records under one disposal rule |
-| Target | The Subject that relates to the Files or Case files (e.g. Customer ID / Account Number) |
-| Candidate set of related data/files | Folders and documents within a File |
-| Approved for treatment | Eligible for disposal, meaning the retention period has expired and the box is flagged for sentencing |
-| Treated target and summary | Disposal log record showing the details of disposal and summary of disposed records. |
+| Realm | A locked room containing filing cabinets that belong to one business area (e.g. SALES) |
+| Repository | A filing cabinet managed by a section within the business area (e.g. CRM) |
+| Collection | A drawer in the filing cabinet (e.g. ACCOUNTS), the responsibility of one Data Custodian (the Data Owner approves the rules for that drawer) |
+| Jurisdiction | A partition in a drawer of a filing cabinet, classifying into e.g. country |
+| Target | The particular e.g. customer you are searching for |
+| Target AKA | A cross-reference card — the same customer under another account number, so activity recorded under any identifier is considered |
+| Rules | A way to locate certain e.g. aged records for a Target based on events like last transaction date and time |
+| Candidate | The set of information you retrieve that meets the criteria of the Rules |
+| Excluded Targets | A legal-hold flag on the file — the target is held back from treatment while the exclusion applies |
+| Treatment | The approved method to treat records that need to be purged or de-identified, e.g. shred or redact |
+| Treatment Header and Summary | The written evidence you would preserve to confirm treatment has been enacted |
 
 ## 6. Appendix A: External treatment and evidence (BR-11, BR-13)
 
